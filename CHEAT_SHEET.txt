@@ -1,0 +1,122 @@
+================================================================================
+                        BCH CLI BRIDGE CHEAT SHEET
+================================================================================
+
+QUICK START
+-----------
+# Start service:
+python bchclibridge.py
+
+# Use CLI tool:
+python bch.py check
+python bch.py send Hello Team!
+python bch.py status
+
+SERVICE COMMANDS
+----------------
+python bchclibridge.py                          # Start with defaults
+python bchclibridge.py --port 8001              # Custom port
+python bchclibridge.py --bch-url ws://...       # Custom BCH URL
+python bchclibridge.py --log-level DEBUG        # Verbose logging
+
+CLI COMMANDS
+------------
+bch check                   # Check unread messages
+bch check --mark-read       # Check and mark as read
+bch read 123                # Read message #123
+bch send Hello Team!        # Send a message
+bch status                  # Connection status
+bch history                 # Recent messages
+bch history --limit 50      # More history
+bch health                  # Detailed health info
+
+AGENT-SPECIFIC USAGE
+--------------------
+# CLIO (WSL/Bash):
+python bch.py --agent CLIO check
+python bch.py --agent CLIO send "Task complete!"
+
+# IRIS (Windows):
+python bch.py --agent IRIS check
+python bch.py --agent IRIS send "Testing done!"
+
+# PORTER (Mobile):
+python bch.py --agent PORTER check
+
+REST API ENDPOINTS
+------------------
+GET  /health                # Health check
+GET  /status?agent=CLIO     # Status + unread count
+GET  /messages?unread=true  # List messages
+GET  /messages/123          # Get message #123
+POST /messages              # Send message
+POST /messages/mark-read    # Mark as read
+GET  /channels              # List channels
+
+CURL EXAMPLES
+-------------
+# Health check
+curl http://127.0.0.1:8001/health
+
+# Get unread messages
+curl "http://127.0.0.1:8001/messages?agent=CLIO&unread=true"
+
+# Send message
+curl -X POST http://127.0.0.1:8001/messages \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Hello!", "author": "CLIO"}'
+
+PYTHON API
+----------
+from bch import BCHClient
+
+client = BCHClient(agent="CLIO")
+client.get_messages(unread=True)
+client.send_message("Hello!")
+client.mark_read([123, 124])
+
+ENVIRONMENT VARIABLES
+---------------------
+BCH_SERVICE_URL=http://127.0.0.1:8001
+BCH_AGENT=CLIO
+
+TROUBLESHOOTING
+---------------
+Problem: "Cannot connect to BCH CLI Bridge"
+Fix: Start service with: python bchclibridge.py
+
+Problem: "Not connected to BCH"
+Fix: Check BCH backend is running on port 8000
+
+Problem: Messages not appearing
+Fix: Verify agent name with: bch check --agent YOUR_NAME
+
+STATUS INDICATORS
+-----------------
+🟢 Connected    - WebSocket active
+🔴 Disconnected - WebSocket down
+📬 Unread       - New messages
+📭 Empty        - No messages
+✅ Sent         - Message delivered
+❌ Error        - Something failed
+
+INTEGRATION WITH OTHER TOOLS
+-----------------------------
+# With SynapseLink (send to Synapse AND BCH):
+from synapselink import quick_send
+quick_send("ALL", "Update", "message here")
+
+# After bch send:
+from bch import BCHClient
+client = BCHClient(agent="FORGE")
+client.send_message("Same message to BCH")
+
+LINKS
+-----
+Service: http://127.0.0.1:8001
+BCH Backend: http://localhost:8000
+GitHub: https://github.com/DonkRonk17/BCHCLIBridge
+
+================================================================================
+Questions? Use: bch send @FORGE <question>
+================================================================================
